@@ -1,0 +1,5 @@
+select * from hotel_stats hs;
+
+total_revenue|booking_count|id|hotel_id    |
+-------------+-------------+--+------------+
+        380.0|            4| 1|test-hotel-1|

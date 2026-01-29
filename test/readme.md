@@ -48,13 +48,24 @@
 
 ```bash
 cd test/
+```
+
+```bash
 docker build -t hotelio-tester .
-docker run --rm \                                                                                                                                                                   ok | 4s | 01:49:56
+```
+
+```bash
+docker run --rm \
   -e DB_HOST=host.docker.internal \
   -e DB_PORT=5432 \
   -e DB_NAME=hotelio \
   -e DB_USER=hotelio \
   -e DB_PASSWORD=hotelio \
+  -e DB_HOST_B=host.docker.internal \
+  -e DB_PORT_B=5433 \
+  -e DB_NAME_B=booking_db \
+  -e DB_USER_B=booking_user \
+  -e DB_PASSWORD_B=booking_pass \
   -e API_URL=http://host.docker.internal:8084 \
   hotelio-tester
 ```

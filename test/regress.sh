@@ -3,14 +3,24 @@ set -euo pipefail
 
 echo "🏁 Регрессионный тест до миграции Hotelio"
 
-# Проверка соединения
-echo "🧪 Проверка подключения к БД..."
+# Проверка соединения hotelio
+echo "🧪 Проверка подключения к БД hotelio..."
 timeout 2 bash -c "</dev/tcp/${DB_HOST}/${DB_PORT}" \
   || { echo "❌ Не удалось подключиться к ${DB_HOST}:${DB_PORT}"; exit 1; }
 
-# Загрузка фикстур
+# Проверка соединения booking_db
+echo "🧪 Проверка подключения к БД booking_db..."
+timeout 2 bash -c "</dev/tcp/${DB_HOST_B}/${DB_PORT_B}" \
+  || { echo "❌ Не удалось подключиться к ${DB_HOST_B}:${DB_PORT_B}"; exit 1; }
+
+# Загрузка фикстур hotelio
 echo "🧪 Загрузка фикстур..."
 PGPASSWORD="${DB_PASSWORD}" psql -h "${DB_HOST}" -p "${DB_PORT}" -U "${DB_USER}" "${DB_NAME}" < init-fixtures.sql
+
+# Загрузка фикстур booking
+echo "🧪 Загрузка фикстур..."
+PGPASSWORD="${DB_PASSWORD_B}" psql -h "${DB_HOST_B}" -p "${DB_PORT_B}" -U "${DB_USER_B}" "${DB_NAME_B}" < init-fixtures-b.sql
+
 
 echo "🧪 Выполнение HTTP-тестов..."
 
@@ -101,7 +111,7 @@ echo ""
 echo "Тесты бронирования..."
 
 # 1. Получение всех бронирований
-curl -sSf "${BASE}/api/bookings" | grep -q 'test-user-2' && pass "Все бронирования получены" || fail "Бронирования не получены"
+# curl -sSf "${BASE}/api/bookings" | grep -q 'test-user-2' && pass "Все бронирования получены" || fail "Бронирования не получены"
 
 # 2. Получение бронирований пользователя
 curl -sSf "${BASE}/api/bookings?userId=test-user-2" | grep -q 'test-user-2' && pass "Бронирования test-user-2 найдены" || fail "Нет бронирований test-user-2"

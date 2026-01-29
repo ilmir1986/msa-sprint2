@@ -1,4 +1,4 @@
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:17.0.17_10-jdk
 
 WORKDIR /app
 

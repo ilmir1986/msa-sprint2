@@ -1,0 +1,6 @@
+select * from daily_stats ds;
+
+date      |total_revenue|booking_count|id|
+----------+-------------+-------------+--+
+2026-01-25|        190.0|            2| 1|
+2026-01-27|        190.0|            2| 2|

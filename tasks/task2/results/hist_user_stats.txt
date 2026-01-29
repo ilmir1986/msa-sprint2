@@ -1,0 +1,6 @@
+select * from user_stats us;
+
+total_spent|id|total_bookings|user_id    |
+-----------+--+--------------+-----------+
+      200.0| 1|             2|test-user-3|
+      180.0| 2|             2|test-user-2|
