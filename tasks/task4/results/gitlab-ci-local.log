@@ -1,0 +1,123 @@
+task4 % gitlab-ci-local build test deploy
+parsing and downloads finished in 107 ms.
+json schema validated in 267 ms
+build  starting shell (build)
+build  $ echo "Using Minikube context"
+build  > Using Minikube context
+build  $ minikube status || (echo "Minikube not running" && exit 1)
+build  > minikube
+build  > type: Control Plane
+build  > host: Running
+build  > kubelet: Running
+build  > apiserver: Running
+build  > kubeconfig: Configured
+build  >
+build  $ docker build -t $IMAGE_NAME:$IMAGE_TAG ./booking-service
+build  > #0 building with "desktop-linux" instance using docker driver
+build  >
+build  > #1 [internal] load build definition from Dockerfile
+build  > #1 transferring dockerfile: 843B done
+build  > #1 DONE 0.0s
+build  >
+build  > #2 [internal] load metadata for docker.io/library/golang:1.21-alpine
+build  > #2 DONE 1.5s
+build  >
+build  > #3 [internal] load .dockerignore
+build  > #3 transferring context: 2B done
+build  > #3 DONE 0.0s
+build  >
+build  > #4 [1/7] FROM docker.io/library/golang:1.21-alpine@sha256:2414035b086e3c42b99654c8b26e6f5b1b1598080d65fd03c7f499552ff4dc94
+build  > #4 DONE 0.0s
+build  >
+build  > #5 [internal] load build context
+build  > #5 transferring context: 292B done
+build  > #5 DONE 0.0s
+build  >
+build  > #6 [2/7] RUN apk add --no-cache curl
+build  > #6 CACHED
+build  >
+build  > #7 [3/7] WORKDIR /app
+build  > #7 CACHED
+build  >
+build  > #8 [4/7] COPY main.go .
+build  > #8 CACHED
+build  >
+build  > #9 [5/7] COPY check-dns.sh .
+build  > #9 DONE 0.1s
+build  >
+build  > #10 [6/7] RUN chmod +x check-dns.sh
+build  > #10 DONE 0.6s
+build  >
+build  > #11 [7/7] RUN go build -o booking-service main.go
+build  > still running...
+build  > #11 DONE 13.1s
+build  >
+build  > #12 exporting to image
+build  > #12 exporting layers
+build  > #12 exporting layers 0.4s done
+build  > #12 writing image sha256:e8df30bcb66cbaabeb30118fa74fca0f5f9cffe5bfe8605f49df6d7bdda76a55
+build  > #12 writing image sha256:e8df30bcb66cbaabeb30118fa74fca0f5f9cffe5bfe8605f49df6d7bdda76a55 done
+build  > #12 naming to docker.io/library/booking-service:ee910b4e done
+build  > #12 DONE 0.4s
+build  >
+build  > View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/vgz3pc4owbwyqt1qlgd4ez30q
+build  finished in 18 s
+build  !! no artifacts was copied !!
+test   starting shell (test)
+test   $ echo "Using Minikube context"
+test   > Using Minikube context
+test   $ minikube status || (echo "Minikube not running" && exit 1)
+test   > minikube
+test   > type: Control Plane
+test   > host: Running
+test   > kubelet: Running
+test   > apiserver: Running
+test   > kubeconfig: Configured
+test   >
+test   $ docker run -d --name test-svc -p 8080:8080 $IMAGE_NAME:$IMAGE_TAG
+test   > 44460e6d601c4774ce5722fbd86599fa432364020d8a56c060898f8c69608d0b
+test   $ sleep 3
+test   $ curl -f http://localhost:8080/ping
+test   >   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+test   >                                  Dload  Upload   Total   Spent    Left  Speed
+100     4  100     4    0     0   1596      0 --:--:-- --:--:-- --:--:--  2000
+test   > pong<gclShellPromptPlaceholder> curl -f http://localhost:8080/health
+test   >   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+test   >                                  Dload  Upload   Total   Spent    Left  Speed
+100     2  100     2    0     0    858      0 --:--:-- --:--:-- --:--:--  1000
+test   > ok<gclShellPromptPlaceholder> curl -f http://localhost:8080/ready
+test   >   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+test   >                                  Dload  Upload   Total   Spent    Left  Speed
+100     5  100     5    0     0   2232      0 --:--:-- --:--:-- --:--:--  2500
+test   > ready<gclShellPromptPlaceholder> docker stop test-svc && docker rm test-svc
+test   > test-svc
+test   > test-svc
+test   finished in 4.37 s
+deploy starting shell (deploy)
+deploy $ echo "Using Minikube context"
+deploy > Using Minikube context
+deploy $ minikube status || (echo "Minikube not running" && exit 1)
+deploy > minikube
+deploy > type: Control Plane
+deploy > host: Running
+deploy > kubelet: Running
+deploy > apiserver: Running
+deploy > kubeconfig: Configured
+deploy >
+deploy $ minikube image load $IMAGE_NAME:$IMAGE_TAG
+deploy > still running...
+deploy > still running...
+deploy $ helm upgrade --install booking-service ./helm/booking-service --set image.tag=$IMAGE_TAG --set image.pullPolicy=Never --set-string env[0].name=ENABLE_FEATURE_X --set-string env[0].value=true
+deploy > Release "booking-service" has been upgraded. Happy Helming!
+deploy > NAME: booking-service
+deploy > LAST DEPLOYED: Sun Feb  1 15:52:05 2026
+deploy > NAMESPACE: default
+deploy > STATUS: deployed
+deploy > REVISION: 4
+deploy > DESCRIPTION: Upgrade complete
+deploy > TEST SUITE: None
+deploy finished in 30 s
+
+ PASS  build
+ PASS  test
+ PASS  deploy

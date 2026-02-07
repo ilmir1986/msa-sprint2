@@ -1,0 +1,20 @@
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: booking-service
+spec:
+  host: booking-service
+  subsets:
+    - name: v1
+      labels:
+        version: v1
+      # Настройка Circuit Breaking специально для v1
+      trafficPolicy:
+        outlierDetection:
+          consecutive5xxErrors: 1    # Если выпала хотя бы одна 500-ка
+          interval: 1s               # Проверяем состояние каждую секунду
+          baseEjectionTime: 30s      # Исключаем под на 30 секунд
+          maxEjectionPercent: 100    # Позволяет исключить все поды v1 при сбое
+    - name: v2
+      labels:
+        version: v2

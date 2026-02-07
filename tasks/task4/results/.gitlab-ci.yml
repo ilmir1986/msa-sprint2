@@ -1,0 +1,50 @@
+stages:
+  - build
+  - test
+  - deploy
+  - tag
+
+variables:
+  IMAGE_NAME: booking-service
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+
+before_script:
+  - echo "Using Minikube context"
+  - minikube status || (echo "Minikube not running" && exit 1)
+
+build:
+  stage: build
+  script:
+    - docker build -t $IMAGE_NAME:$IMAGE_TAG ./booking-service
+  artifacts:
+    paths:
+      - .git/
+  tags:
+    - local
+
+test:
+  stage: test
+  script:
+    - docker run -d --name test-svc -p 8080:8080 $IMAGE_NAME:$IMAGE_TAG
+    - sleep 3
+    - curl -f http://localhost:8080/ping
+    - curl -f http://localhost:8080/health
+    - curl -f http://localhost:8080/ready
+    - docker stop test-svc && docker rm test-svc
+  tags:
+    - local
+
+deploy:
+  stage: deploy
+  script:
+    - minikube image load $IMAGE_NAME:$IMAGE_TAG
+    - helm upgrade --install booking-service ./helm/booking-service --set image.tag=$IMAGE_TAG --set image.pullPolicy=Never --set-string env[0].name=ENABLE_FEATURE_X --set-string env[0].value=true
+  tags:
+    - local
+
+tag:
+  stage: tag
+  script:
+    - echo "Skipping git tagging in local mode"
+  tags:
+    - local
